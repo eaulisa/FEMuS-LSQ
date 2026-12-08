@@ -1,0 +1,7 @@
+foreach(name IN ITEMS balls nonconvex torus)
+    add_executable(lsq_${name} ${name}.cpp)
+    target_link_libraries(lsq_${name} PRIVATE LevelSetQuadrature::levelset_quadrature)
+    if(LSQ_BUILD_TESTS)
+        add_test(NAME paper_${name} COMMAND lsq_${name} "${CMAKE_CURRENT_SOURCE_DIR}/data/femus_gauss.txt")
+    endif()
+endforeach()

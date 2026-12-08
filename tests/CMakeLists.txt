@@ -1,0 +1,12 @@
+add_executable(lsq_replay replay.cpp)
+target_link_libraries(lsq_replay PRIVATE LevelSetQuadrature::levelset_quadrature)
+target_include_directories(lsq_replay PRIVATE ../src)
+foreach(n IN ITEMS 8 20 27)
+    add_test(NAME physical_hex${n} COMMAND lsq_replay "${CMAKE_CURRENT_SOURCE_DIR}/data" ${n} physical)
+    add_test(NAME strict_hex${n} COMMAND lsq_replay "${CMAKE_CURRENT_SOURCE_DIR}/data" ${n} strict)
+    set_tests_properties(strict_hex${n} PROPERTIES LABELS upstream-strict)
+endforeach()
+
+add_executable(lsq_contract contract.cpp)
+target_link_libraries(lsq_contract PRIVATE LevelSetQuadrature::levelset_quadrature)
+add_test(NAME public_contract COMMAND lsq_contract)

@@ -1,0 +1,28 @@
+Original FEMuS cutfem_hex8_elements, GCC 14.2.0, Release
+HEX8 element 62641 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=1.16816343e-08 relative_tangential=0.000172338277 row=26 weight=tangential
+HEX8 element 62648 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=9.04352466e-07 relative_tangential=2.85740877e-05 row=50 weight=tangential
+HEX8 element 74158 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=1.2106645e-10 relative_tangential=3.69134759 row=30 weight=tangential
+HEX8 element 0 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=1.98149258e-09 relative_tangential=0.0914781276 row=16 weight=tangential
+HEX8 element 27972 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=1.699222e-14 relative_tangential=4.24057015 row=6 weight=tangential
+HEX8 element 5091 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=8.58980361e-13 relative_tangential=0.199782753 row=5 weight=tangential
+HEX8 element 17138 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=1.30903519e-14 relative_tangential=94646546.8 row=2 weight=tangential
+HEX8 element 66965 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=3.25658821e-08 relative_tangential=0.000116099446 row=34 weight=tangential
+HEX8 element 1743 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=3.53699985e-13 relative_tangential=94956351.5 row=8 weight=tangential
+HEX8 element 17139 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=2.17305537e-08 relative_tangential=450561.332 row=3 weight=nx
+HEX8 element 27976 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=3.25224938e-11 relative_tangential=0.83550749 row=8 weight=tangential
+HEX8 element 74161 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=4.27750073e-13 relative_tangential=2172402.97 row=8 weight=tangential
+HEX8 checked 49 elements, 19208 fitted moments, 0 elements with warnings, 4 above mixed tolerance, 12 above relative tangential tolerance, 0 with differing shared weights.
+ex47 failed after 0 checks: 12 recorded HEX8 elements failed.
+
+Original FEMuS cutfem_hex20_elements, GCC 14.2.0, Release
+HEX20 element 17139 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=2.31959132e-08 relative_tangential=1.04698872e-11 row=50 weight=nz
+HEX20 checked 49 elements, 19208 fitted moments, 0 elements with warnings, 1 above mixed tolerance, 0 above relative tangential tolerance, 0 with differing shared weights.
+ex47 failed after 0 checks: 1 recorded HEX20 elements failed.
+
+Original FEMuS cutfem_hex27_elements, GCC 14.2.0, Release
+HEX27 element 40139 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=1.08742954e-08 relative_tangential=1.08742954e-08 row=20 weight=tangential
+HEX27 element 17138 warnings(two,five)=(0,0) differing_shared_weights=0 worst_scaled_moment=1.12548164e-08 relative_tangential=5.87340733e-11 row=7 weight=nz
+HEX27 element 1743 warnings(two,five)=(23709,23709) differing_shared_weights=0 worst_scaled_moment=0.193387057 relative_tangential=0.193387058 row=34 weight=tangential
+HEX27 checked 49 elements, 19208 fitted moments, 1 elements with warnings, 3 above mixed tolerance, 2 above relative tangential tolerance, 0 with differing shared weights.
+ex47 failed after 0 checks: 3 recorded HEX27 elements failed.
+

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the archived software release used in your computation."
+title: "LevelSetQuadrature"
+type: software
+authors:
+  - name: "FEMuS contributors"
+license: LGPL-2.1-only
+abstract: "Standalone equivalent-polynomial quadrature for physical volumes and interfaces defined by finite-element level sets."
