@@ -19,23 +19,42 @@ native::GeomElType native_shape(Element e) {
     throw std::invalid_argument("Unknown reference element.");
 }
 
-long double determinant(const Jacobian& j,unsigned dim) {
-    if (dim==2) return j[0][0]*j[1][1]-j[0][1]*j[1][0];
-    return j[0][0]*(j[1][1]*j[2][2]-j[1][2]*j[2][1])
-          -j[0][1]*(j[1][0]*j[2][2]-j[1][2]*j[2][0])
-          +j[0][2]*(j[1][0]*j[2][1]-j[1][1]*j[2][0]);
+long double positive_determinant(const Jacobian& j,unsigned dim) {
+    long double det;
+    if (dim==2) {
+        det = j[0][0]*j[1][1]-j[0][1]*j[1][0];
+    } else {
+        const long double minor0 = j[1][1]*j[2][2]-j[1][2]*j[2][1];
+        const long double minor1 = j[1][0]*j[2][2]-j[1][2]*j[2][0];
+        const long double minor2 = j[1][0]*j[2][1]-j[1][1]*j[2][0];
+        det = j[0][0]*minor0-j[0][1]*minor1+j[0][2]*minor2;
+    }
+    if (!std::isfinite(det) || det<=0) throw std::domain_error("Nonpositive or nonfinite geometry Jacobian at a supplied Gauss point.");
+    return det;
 }
 
-// Evaluate derivatives of the nodal coordinate polynomials, also for Gaussian
-// formulas whose nodes extend slightly outside a simplex.
-std::vector<long double> determinants(native::GeomElType shape, const Geometry& geometry,
-                                      const std::vector<GaussPoint>& points) {
+// Evaluate the nodal-map Jacobian at every supplied point, including exterior simplex nodes.
+std::vector<long double> determinants(native::GeomElType shape, const Geometry& geometry, const std::vector<GaussPoint>& points) {
     const unsigned dim=geometry.size();
     std::vector<std::vector<long double>> coefficients(dim);
+    bool affine = true;
     for (unsigned p=0; p<dim; ++p) {
         std::vector<long double> centered(geometry[p].begin(),geometry[p].end());
         for (auto& x : centered) x-=geometry[p][0];
         native::CutFemLevelSetData::ExpandNodalPolynomial(shape,centered,coefficients[p]);
+        // Linear monomials occupy the powers of three in the base-three exponent layout.
+        for (std::size_t n=2; affine && n<coefficients[p].size(); ++n) {
+            if (n!=3 && n!=9 && coefficients[p][n]!=0) affine=false;
+        }
+    }
+    if (affine) {
+        Jacobian j{};
+        unsigned stride=1;
+        for (unsigned d=dim; d-- >0;) {
+            for (unsigned p=0; p<dim; ++p) j[p][d]=coefficients[p][stride];
+            stride*=3;
+        }
+        return std::vector<long double>(points.size(),positive_determinant(j,dim));
     }
     std::vector<long double> result;
     result.reserve(points.size());
@@ -57,10 +76,7 @@ std::vector<long double> determinants(native::GeomElType shape, const Geometry& 
                 for (unsigned p=0; p<dim; ++p) j[p][d]+=coefficients[p][n]*derivative;
             }
         }
-        const long double det=determinant(j,dim);
-        if (!std::isfinite(det) || det<=0)
-            throw std::domain_error("Nonpositive or nonfinite geometry Jacobian at a supplied Gauss point.");
-        result.push_back(det);
+        result.push_back(positive_determinant(j,dim));
     }
     return result;
 }
@@ -108,7 +124,8 @@ Weights Rule::weights(const std::vector<double>& psi,const std::vector<Point>& n
     if (!(absolute>0) || relative<0 || !std::isfinite(absolute) || !std::isfinite(relative))
         throw std::invalid_argument("Invalid adaptive quadrature tolerances.");
     native::CutFemLevelSetData data(rule.shape,psi);
-    if (data.IsIdenticallyZero()) throw std::domain_error("The interface of an identically zero field is undefined.");
+    const int phase=data.GetPhase();
+    if (phase==0 && data.IsIdenticallyZero()) throw std::domain_error("The interface of an identically zero field is undefined.");
     native::CutFemLevelSetData::NodalFamily(rule.shape,nodes.size());
     Geometry geometry(rule.dimension);
     for (unsigned p=0; p<rule.dimension; ++p)
@@ -116,7 +133,6 @@ Weights Rule::weights(const std::vector<double>& psi,const std::vector<Point>& n
     const auto det=determinants(rule.shape,geometry,rule.points);
     const auto n=rule.points.size();
     Weights output{std::vector<double>(n),std::vector<double>(n),std::vector<double>(n),0};
-    const int phase=data.GetPhase();
     std::vector<long double> volume,surface;
     if (phase==0) {
         const auto before=moments::QuadratureWarningCount();

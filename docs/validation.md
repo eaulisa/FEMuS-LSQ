@@ -32,6 +32,20 @@ The four principal benchmark CSVs for review are [affine and curved balls](valid
 [nonconvex measures](validation/nonconvex.csv), [torus refinement](validation/torus.csv)
 and [recorded HEX cases](validation/recorded_hex.csv).
 
+## High-degree plane cut
+
+On the unit square take the four-node field $G(u,v)=a-u$ with $a=7/8$. For each moment degree $m$, integrate the shifted Legendre polynomial $P_m(2u-1)$ with the public positive and interface weights. Use the tensor product of the example generator's $(m+1)$-point Gauss rules and set both moment tolerances to `1e-13`. The exact positive integral is $[P_{m+1}(2a-1)-P_{m-1}(2a-1)]/[2(2m+1)]$, and the exact interface integral is $P_m(2a-1)$.
+
+| Moment degree | Absolute positive-integral error | Absolute interface-integral error |
+|---:|---:|---:|
+| 5 | 3.79e-17 | 1.33e-16 |
+| 10 | 4.92e-15 | 1.10e-13 |
+| 14 | 8.67e-12 | 5.14e-11 |
+| 16 | 8.97e-11 | 1.40e-9 |
+| 18 | 1.57e-9 | 2.84e-8 |
+
+All five calls returned zero native warnings on Linux x86-64 with GCC 14.2 and 80-bit `long double`. The moment-to-weight conversion combines monomial moments with increasingly large coefficients. Its roundoff is outside the native adaptive error estimate.
+
 ## Recorded cell comparisons
 
 Each case uses all 27 original geometric nodes, degree five, absolute and relative tolerances of 1e-8, and all 216 original Gaussian points. We independently compiled the original `CutFemWeight_LS<double,cpp_bin_float_quad>` physical-surface method. Its two output arrays at every point are stored as test data. Accounting for the ordinary FEMuS Gaussian weight and the physical metric gives **63,504 pointwise comparisons** through the public standalone API.

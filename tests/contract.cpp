@@ -45,6 +45,25 @@ void family(Element e,unsigned linear,unsigned middle,unsigned quadratic,unsigne
     }
 }
 
+void nearly_affine_geometry() {
+    const auto shape=Element::hexahedron;
+    const auto gaussPoints=gauss(shape,2);
+    const Rule rule(shape,2,gaussPoints);
+    for (double curvature : {0.0,std::ldexp(1.0,-40)}) {
+        auto nodes=reference_nodes(shape,8);
+        for (auto& point : nodes) {
+            const auto [u,v,w]=point;
+            point={2*u+v+curvature*u*v,u+2*v,w};
+        }
+        const auto weights=rule.weights(std::vector<double>(8,1.0),nodes);
+        for (std::size_t q=0; q<gaussPoints.size(); ++q) {
+            const auto& point=gaussPoints[q];
+            const double det=3+curvature*(2*point.coordinate[1]-point.coordinate[0]);
+            check(std::abs(weights.positive[q]/point.weight-det)<2e-15,"Incorrect affine or weakly curved Jacobian.");
+        }
+    }
+}
+
 void custom_rule() {
     const auto quad=Element::quadrilateral;
     auto g=gauss(quad,1);
@@ -89,6 +108,7 @@ void custom_rule() {
 int main() {
     using namespace levelset_quadrature;
     custom_rule();
+    nearly_affine_geometry();
     family(Element::triangle,3,6,7,2);
     family(Element::quadrilateral,4,8,9,2);
     family(Element::tetrahedron,4,10,15,3);
